@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['name', 'mobile', 'loanType', 'monthlyIncome', 'city', 'createdAt'])
+        && data.keys().size() == 6
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 100
+        && data.mobile is string && data.mobile.matches('^[0-9+ ]{10,15}$')
+        && data.loanType is string && data.loanType.size() > 0
+        && data.monthlyIncome is number && data.monthlyIncome >= 0
+        && data.city is string && data.city.size() > 0 && data.city.size() <= 100
+        && data.createdAt == request.time;
+    }
+
+    // Leads collection
+    match /leads/{leadId} {
+      allow create: if isValidId(leadId) && isValidLead(request.resource.data);
+      // Only authorized users (to be set manually or via admin check) can read leads
+      // For this applet, we'll keep it simple: no public read.
+      allow read, list: if false; 
+    }
+  }
+}

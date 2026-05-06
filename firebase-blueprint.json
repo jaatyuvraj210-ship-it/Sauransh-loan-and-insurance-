@@ -1,0 +1,24 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "Information collected from the lead form.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the lead" },
+        "mobile": { "type": "string", "description": "Mobile number" },
+        "loanType": { "type": "string", "description": "Type of loan requested" },
+        "monthlyIncome": { "type": "number", "description": "Monthly income" },
+        "city": { "type": "string", "description": "City of residence" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Timestamp of creation" }
+      },
+      "required": ["name", "mobile", "loanType", "monthlyIncome", "city", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": "Lead",
+      "description": "Collection of leads submitted via the website."
+    }
+  }
+}
